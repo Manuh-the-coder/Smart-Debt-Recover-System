@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kabisa Recovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index.css">
+<script>if (sessionStorage.getItem('kr-in') !== '1') location.replace('login.html');</script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Kabisa Recovery</div>
+    <nav aria-label="Main">
+      <button class="nb" data-go="help">Help</button>
+      <button class="nb" data-go="contact">Contact</button>
+      <button class="nb" data-go="logout">Log out</button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+<main>
+<section class="view" id="home">
+  <div class="carousel" id="car" aria-roledescription="carousel" aria-label="Highlights">
+    <div class="track" id="track">
+      <div class="slide"><h1>Recover what you are owed, fairly.</h1><p>We contact debtors respectfully and agree payment terms that people can keep.</p><button class="cta" data-go="client">Find a client</button></div>
+      <div class="slide"><h1>Payment plans that get paid.</h1><p>Weekly, fortnightly or monthly instalments, tracked and reconciled automatically.</p><button class="cta" data-go="report">Open report</button></div>
+      <div class="slide"><h1>Every recovery, on record.</h1><p>See balances, promises to pay and completed payments for each client in one place.</p><button class="cta" data-go="help">How it works</button></div>
+    </div>
+    <div class="ctl" id="dots"></div>
+    <div class="arrows"><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>KES 4.8M</b><span>Recovered this quarter</span></div>
+    <div class="stat"><b>126</b><span>Active client accounts</span></div>
+    <div class="stat"><b>71%</b><span>Promises to pay kept</span></div>
+  </div>
+</section>
+
+<section class="view" id="client">
+  <h2 class="t">Client</h2>
+  <p class="sub">Search by customer ID, name or phone number.</p>
+  <div class="search"><input id="q" type="search" placeholder="Customer ID, name or phone" aria-label="Search customer"><button class="btn" id="sbtn">Search</button></div>
+  <div id="cres"></div>
+</section>
+
+<section class="view" id="account">
+  <h2 class="t">Account</h2>
+  <p class="sub">Your portfolio, today’s activity and promises to pay.</p>
+  <div class="tabs" role="tablist"><button role="tab" data-t="portfolio" aria-selected="true">Portfolio</button><button role="tab" data-t="activity" aria-selected="false">Daily activity</button><button role="tab" data-t="ptp" aria-selected="false">PTP booked</button></div>
+  <div class="panel" id="atab"></div>
+</section>
+
+<section class="view" id="report">
+  <h2 class="t">Report</h2>
+  <p class="sub">Amount recovered by month, against target.</p>
+  <div class="panel bars" id="bars"></div>
+</section>
+
+<section class="view" id="help">
+  <h2 class="t">Help</h2>
+  <p class="sub">Quick answers.</p>
+  <div class="panel">
+    <details><summary>How do I record a call?</summary><p>Open Client, search for the debtor, then fill in Record a call and press Save call.</p></details>
+    <details><summary>What does Overdue mean?</summary><p>A promised payment date has passed without a payment being recorded.</p></details>
+    <details><summary>How do I get a report?</summary><p>Open Dashboard, then Report, to see monthly recoveries against target.</p></details>
+  </div>
+</section>
+
+<section class="view" id="contact">
+  <h2 class="t">Contact</h2>
+  <p class="sub">Reach the recovery team.</p>
+  <div class="panel">
+    <p><b>Phone</b><br>+254 700 000 000</p>
+    <p><b>Email</b><br>support@kabisarecovery.example</p>
+    <p style="margin-bottom:0"><b>Office hours</b><br>Monday to Friday, 8:00 am to 5:00 pm EAT</p>
+  </div>
+</section>
+
+<section class="view" id="logout">
+  <div class="panel center">
+    <h2>Log out of Kabisa Recovery?</h2>
+    <p class="sub" style="margin-top:8px">You will need to sign in again to see client accounts.</p>
+    <div class="gap"><a class="btn" id="yes" href="login.html">Log out</a><button class="btn alt" data-go="home">Stay signed in</button></div>
+  </div>
+</section>
+
+<section class="view" id="out">
+  <div class="panel center">
+    <h2>You are logged out</h2>
+    <p class="sub" style="margin-top:8px">See you next time.</p>
+    <div class="gap"><button class="btn" data-go="home">Log in again</button></div>
+  </div>
+</section>
+</main>
+<aside class="side" aria-label="Dashboard">
+  <button class="dtog" id="ddBtn" aria-expanded="false">Dashboard <span>▾</span></button>
+  <div class="dlist shut" id="menu">
+    <button class="si" data-go="home">Home</button>
+    <button class="si" data-go="client">Client</button>
+    <button class="si" data-go="account">Account</button>
+    <button class="si" data-go="report">Report</button>
+  </div>
+</aside>
+</div>
+
+<script>
+(function(){
+  var views=['home','client','account','report','help','contact','logout','out'];
+  function show(name){
+    if(views.indexOf(name)<0)name='home';
+    views.forEach(function(v){document.getElementById(v).classList.toggle('on',v===name)});
+    document.querySelectorAll('[data-go]').forEach(function(b){
+      if(b.classList.contains('nb')||b.classList.contains('si'))b.setAttribute('aria-current',b.dataset.go===name?'page':'false');
+    });
+    if(name==='account')showTab(curTab||'portfolio');
+    window.scrollTo(0,0);
+  }
+  function go(n){if(location.hash==='#'+n)show(n);else location.hash=n}
+  var menu=document.getElementById('menu'),ddBtn=document.getElementById('ddBtn');
+  ddBtn.addEventListener('click',function(){var s=menu.classList.toggle('shut');ddBtn.setAttribute('aria-expanded',!s)});
+  document.addEventListener('click',function(e){var t=e.target.closest('[data-go]');if(t)go(t.dataset.go)});
+  document.getElementById('yes').addEventListener('click',function(){try{sessionStorage.removeItem('kr-in')}catch(e){}});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+
+  // carousel
+  var i=0,n=3,track=document.getElementById('track'),dots=document.getElementById('dots'),timer;
+  for(var k=0;k<n;k++){(function(k){var d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Slide '+(k+1));d.onclick=function(){set(k,true)};dots.appendChild(d)})(k)}
+  function set(x,manual){i=(x+n)%n;track.style.transform='translateX(-'+i*100+'%)';
+    Array.prototype.forEach.call(dots.children,function(d,j){d.setAttribute('aria-current',j===i)});
+    if(manual)restart()}
+  function restart(){clearInterval(timer);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(function(){set(i+1)},3000)}
+  document.getElementById('prev').onclick=function(){set(i-1,true)};
+  document.getElementById('next').onclick=function(){set(i+1,true)};
+  var car=document.getElementById('car');
+  car.addEventListener('mouseenter',function(){clearInterval(timer)});
+  car.addEventListener('mouseleave',restart);
+  set(0);restart();
+
+  // client accounts
+  var clients=[
+   {i:'CL-1001',n:'Wanjiku Traders',c:'Grace Wanjiku',p:'+254 711 000 111',o:240000,d:90000,x:'12 Dec',s:'On plan',h:[['20 Nov',40000],['5 Nov',30000],['22 Oct',20000]]},
+   {i:'CL-1002',n:'Otieno &amp; Sons',c:'Peter Otieno',p:'+254 722 000 222',o:515000,d:120000,x:'28 Nov (missed)',s:'Overdue',h:[['14 Oct',70000],['30 Sep',50000]]},
+   {i:'CL-1003',n:'Mwangi Hardware',c:'James Mwangi',p:'+254 733 000 333',o:82500,d:82500,x:'None',s:'Settled',h:[['2 Nov',42500],['1 Oct',40000]]},
+   {i:'CL-1004',n:'Achieng Logistics',c:'Mary Achieng',p:'+254 744 000 444',o:310000,d:45000,x:'15 Dec',s:'On plan',h:[['28 Nov',45000]]}];
+  var cres=document.getElementById('cres'),q=document.getElementById('q');
+  function kes(v){return 'KES '+v.toLocaleString('en-KE')}
+  var store={},curTab,savedId='';
+  try{store=JSON.parse(localStorage.getItem('kr-calls')||'{}')}catch(e){store={}}
+  function persist(){try{localStorage.setItem('kr-calls',JSON.stringify(store))}catch(e){}}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function when(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+  function clock(t){return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+  function fmtD(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+  var outs=['Spoke to debtor','Promise to pay','Paid','No answer','Dispute','Wrong number'];
+  function callBox(c){
+    var list=store[c.i]||[];
+    return '<h3 style="font-size:18px;margin:20px 0 8px">Record a call</h3>'+
+     '<div class="callf"><label>Outcome<select class="f-o">'+outs.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label>'+
+     '<div class="ptpf" hidden><label>Amount promised (KES)<input class="f-a" type="number" min="0" inputmode="numeric"></label><label>Promise date<input class="f-d" type="date"></label></div>'+
+     '<label>What was said<textarea class="f-n" rows="3" placeholder="Summary of the conversation"></textarea></label>'+
+     '<p class="err" role="alert"></p>'+
+     '<div><button class="btn" data-save="'+c.i+'">Save call</button>'+(savedId===c.i?' <span class="ok">Call saved</span>':'')+'</div></div>'+
+     '<h3 style="font-size:18px;margin:20px 0 4px">Call history</h3>'+
+     (list.length?list.map(function(x){return '<div class="hr"><span>'+when(x.t)+'</span><span><b>'+esc(x.o)+'</b>'+(x.a?', '+kes(+x.a)+' by '+fmtD(x.d):'')+'<br>'+esc(x.n)+'</span></div>'}).join(''):'<p class="sub">No calls recorded yet.</p>');
+  }
+  function extra(k){
+    var all=[];
+    Object.keys(store).forEach(function(id){var c=clients.filter(function(x){return x.i===id})[0];if(c)store[id].forEach(function(x){all.push({c:c,x:x})})});
+    all.sort(function(a,b){return a.x.t<b.x.t?1:-1});
+    var h3='<h3 style="font-size:18px;margin:20px 0 4px">';
+    if(k==='ptp'){
+      var p=all.filter(function(r){return r.x.o==='Promise to pay'});
+      return p.length?h3+'Booked by you</h3>'+p.map(function(r){return '<div class="hr"><span>'+when(r.x.t)+'</span><span>'+r.c.n+', '+kes(+r.x.a)+' by '+fmtD(r.x.d)+'</span></div>'}).join(''):'';
+    }
+    if(k==='activity'){
+      var today=all.filter(function(r){return new Date(r.x.t).toDateString()===new Date().toDateString()});
+      return today.length?h3+'Logged by you today</h3>'+today.map(function(r){return '<div class="hr"><span>'+clock(r.x.t)+'</span><span>'+r.c.n+', '+esc(r.x.o)+'</span></div>'}).join(''):'';
+    }
+    return '';
+  }
+  function card(c){
+    var cls=c.s==='Overdue'?'late':'ok';
+    return '<div class="panel cc"><div class="dh"><div><h3>'+c.n+'</h3><p class="sub">'+c.i+', '+c.c+', '+c.p+'</p></div><span class="tag '+cls+'">'+c.s+'</span></div>'+
+     '<div class="bal"><div><span>Balance</span><b>'+kes(c.o-c.d)+'</b></div><div><span>Next payment</span><b>'+c.x+'</b></div></div>'+
+     '<div class="meter"><i style="width:'+(c.d/c.o*100)+'%"></i></div><p class="sub">'+kes(c.d)+' paid of '+kes(c.o)+'</p>'+
+     '<h3 style="font-size:18px;margin:16px 0 4px">Payment history</h3>'+
+     c.h.map(function(r){return '<div class="hr"><span>'+r[0]+'</span><span>'+kes(r[1])+'</span></div>'}).join('')+callBox(c)+'</div>';
+  }
+  function search(){
+    var t=q.value.trim().toLowerCase(),d=t.replace(/\D/g,'');
+    if(d.charAt(0)==='0')d='254'+d.slice(1);
+    if(!t){cres.innerHTML='<p class="sub">Type a customer ID, name or phone number to see their details.</p>';return}
+    var f=clients.filter(function(c){return c.i.toLowerCase().indexOf(t)>-1||c.n.replace(/&amp;/g,'&').toLowerCase().indexOf(t)>-1||c.c.toLowerCase().indexOf(t)>-1||(d.length>2&&c.p.replace(/\D/g,'').indexOf(d)>-1)});
+    cres.innerHTML=f.length?f.map(card).join(''):'<p class="sub">No customer found. Check the ID, name or phone number and try again.</p>';
+  }
+  document.getElementById('sbtn').addEventListener('click',search);
+  cres.addEventListener('change',function(e){
+    if(e.target.classList.contains('f-o')){e.target.closest('.callf').querySelector('.ptpf').hidden=e.target.value!=='Promise to pay'}
+  });
+  cres.addEventListener('click',function(e){
+    var b=e.target.closest('[data-save]');if(!b)return;
+    var box=b.closest('.callf'),o=box.querySelector('.f-o').value,n=box.querySelector('.f-n').value.trim(),a=box.querySelector('.f-a').value,d=box.querySelector('.f-d').value,err=box.querySelector('.err'),ptp=o==='Promise to pay';
+    if(!n){err.textContent='Add a note about the call.';return}
+    if(ptp&&(!a||!d)){err.textContent='Enter the amount and date promised.';return}
+    var id=b.dataset.save;
+    (store[id]=store[id]||[]).unshift({t:new Date().toISOString(),o:o,n:n,a:ptp?a:'',d:ptp?d:''});
+    persist();savedId=id;search();savedId='';
+  });
+  q.addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+  search();
+
+  // account tabs
+  var atab=document.getElementById('atab');
+  function stat(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>'}
+  var T={
+   portfolio:'<div class="bal">'+stat('Total placed','KES 38.4M')+stat('Recovered','KES 11.2M')+stat('Outstanding','KES 27.2M')+'</div><h3 style="font-size:18px;margin:0 0 12px">Outstanding by age of debt</h3><div class="bars">'+
+    [['1–30 days',5.9],['31–60 days',7.4],['61–90 days',6.8],['90+ days',7.1]].map(function(r){return '<div class="row"><span>'+r[0]+'</span><div class="meter"><i style="width:'+(r[1]/7.4*100)+'%"></i></div><span>KES '+r[1].toFixed(1)+'M</span></div>'}).join('')+'</div><p class="sub" style="margin:14px 0 0">126 active accounts.</p>',
+   activity:'<p class="sub" style="margin:0">Today, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</p><div class="bal">'+stat('Calls made','84')+stat('Customers reached','37')+stat('PTPs booked','2')+stat('Collected','KES 186,000')+'</div>'+
+    [['09:10','Called Wanjiku Traders, promised KES 30,000 by 12 Dec'],['10:25','Called Achieng Logistics, promised KES 45,000 by 15 Dec'],['13:05','Payment received, Nyambura Stores, KES 120,000'],['14:30','Payment received, Kamau Motors, KES 66,000']].map(function(r){return '<div class="hr"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join(''),
+   ptp:'<div class="scroll"><table><thead><tr><th>Client</th><th>Amount</th><th>Booked</th><th>Promise date</th><th>Status</th></tr></thead><tbody>'+
+    '<tr><td>Wanjiku Traders</td><td>KES 30,000</td><td>4 Dec</td><td>12 Dec</td><td><span class="tag">Pending</span></td></tr>'+
+    '<tr><td>Achieng Logistics</td><td>KES 45,000</td><td>4 Dec</td><td>15 Dec</td><td><span class="tag">Pending</span></td></tr>'+
+    '<tr><td>Otieno &amp; Sons</td><td>KES 60,000</td><td>21 Nov</td><td>28 Nov</td><td><span class="tag late">Broken</span></td></tr>'+
+    '<tr><td>Mwangi Hardware</td><td>KES 42,500</td><td>28 Oct</td><td>2 Nov</td><td><span class="tag ok">Kept</span></td></tr></tbody></table></div>'
+  };
+  function showTab(k){
+    document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===k)});
+    atab.innerHTML=T[k]+extra(k);curTab=k;
+  }
+  document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)showTab(b.dataset.t)});
+  showTab('portfolio');
+
+  // report bars
+  var data=[['Sep',3.1],['Oct',3.9],['Nov',4.8],['Dec',1.2]],target=5,b=document.getElementById('bars');
+  data.forEach(function(r){
+    var row=document.createElement('div');row.className='row';
+    row.innerHTML='<span>'+r[0]+'</span><div class="meter"><i style="width:'+(r[1]/target*100)+'%"></i></div><span>KES '+r[1].toFixed(1)+'M</span>';
+    b.appendChild(row);
+  });
+  var note=document.createElement('p');note.className='sub';note.style.margin='6px 0 0';note.textContent='Monthly target: KES 5.0M. December is month to date.';b.appendChild(note);
+
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
